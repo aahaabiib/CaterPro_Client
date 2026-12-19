@@ -52,6 +52,7 @@ function NotificationBell() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
     const t = setInterval(load, 60000);
     return () => clearInterval(t);
@@ -108,7 +109,6 @@ export default function DashboardShell({ children }) {
   const items = NAV[user?.role] || [];
   const [open, setOpen] = useState(false);
 
-  useEffect(() => setOpen(false), [pathname]);
 
   const logout = async () => {
     await signOut();
@@ -132,6 +132,7 @@ export default function DashboardShell({ children }) {
                 active ? "bg-accent text-accent-content" : "text-secondary-content/80 hover:bg-secondary-content/10"
               }`}
               aria-current={active ? "page" : undefined}
+              onClick={() => setOpen(false)}
             >
               <Icon size={18} /> {label}
             </Link>

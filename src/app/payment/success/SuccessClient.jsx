@@ -11,13 +11,13 @@ import { currency } from "@/lib/utils";
 
 function Verifier() {
   const sessionId = useSearchParams().get("session_id");
-  const [state, setState] = useState({ phase: "checking" });
+  const [state, setState] = useState(sessionId ? { phase: "checking" } : { phase: "error", message: "Missing payment session." });
   const ran = useRef(false);
 
   useEffect(() => {
     if (ran.current) return;
     ran.current = true;
-    if (!sessionId) return setState({ phase: "error", message: "Missing payment session." });
+    if (!sessionId) return;
     // the server asks Stripe directly; the browser result is never trusted
     api.post("/payments/verify", { sessionId })
       .then((r) => setState({ phase: r.status === "Paid" ? "paid" : "pending", ...r }))

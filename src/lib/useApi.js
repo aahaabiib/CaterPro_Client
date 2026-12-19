@@ -26,6 +26,7 @@ export function useApi(path, params, { auth = true, enabled = true } = {}) {
   }, [key, auth, enabled]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
   }, [load]);
 

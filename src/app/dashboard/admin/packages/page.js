@@ -59,7 +59,8 @@ export default function AdminPackages() {
             <tbody>
               {data.items.map((p) => (
                 <tr key={p._id} className="hover">
-                  <td><div className="flex min-w-48 items-center gap-3">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={p.image || fallbackImage} alt="" className="h-12 w-12 rounded-lg object-cover" /><span className="font-semibold text-secondary">{p.name}</span></div></td>
+                  <td><div className="flex min-w-48 items-center gap-3">{/* eslint-disable-next-line @next/next/no-img-element */}
+<img src={p.image || fallbackImage} alt="" className="h-12 w-12 rounded-lg object-cover" /><span className="font-semibold text-secondary">{p.name}</span></div></td>
                   <td className="whitespace-nowrap">{p.managerName}</td>
                   <td className="whitespace-nowrap">{p.category}</td>
                   <td className="whitespace-nowrap font-semibold">{currency(p.pricePerPerson)}</td>
