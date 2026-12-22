@@ -88,7 +88,17 @@ export default function ChatWidget() {
                   <p className="text-xs text-secondary-content/70">AI · uses live package data</p>
                 </div>
               </div>
-              <button onClick={() => setOpen(false)} className="btn btn-ghost btn-sm btn-circle" aria-label="Close chat"><X size={18} /></button>
+              <button
+  type="button"
+  onClick={() => setOpen(false)}
+  className="btn btn-ghost btn-sm btn-circle text-white hover:bg-white/15"
+  aria-label="Close chat"
+>
+  <X
+    size={20}
+    strokeWidth={2.5}
+  />
+</button>
             </header>
 
             <div className="flex-1 space-y-3 overflow-y-auto bg-base-200 p-4">
