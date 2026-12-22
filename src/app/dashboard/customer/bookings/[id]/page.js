@@ -1,4 +1,5 @@
 "use client";
+import BookingPDF from "@/components/BookingPDF";
 
 import { use, useState } from "react";
 import Link from "next/link";
@@ -89,6 +90,7 @@ export default function BookingDetails({ params }) {
         <div className="flex gap-2"><StatusBadge status={b.status} /><PaymentBadge booking={b} /></div>
       </div>
 
+      {["Confirmed","Preparation","In Progress","Completed"].includes(b.status)&&<BookingPDF booking={b}/>}
       <Card title="Event progress" className="mb-6"><ProgressTracker status={b.status} /></Card>
 
       {canPay && (
