@@ -62,7 +62,7 @@ export default function PackageBrowser({ detailBase = "/packages" }) {
   return (
     <div>
       <div className="card-surface mb-8 grid gap-4 p-4 sm:p-5 lg:grid-cols-[1.4fr_1fr_1fr]">
-        <label className="input input-bordered flex h-11 items-center gap-2">
+        <label className="input input-bordered flex h-11 w-full max-w-none items-center gap-2">
           <Search size={17} className="text-base-content/50" />
           <input
             type="search"
