@@ -1,4 +1,5 @@
 "use client";
+import {SavePackage} from "./Wishlist";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -156,10 +157,20 @@ export default function PackageDetails({ id }) {
 
       <div className="grid gap-10 lg:grid-cols-[1.25fr_1fr]">
         <div>
-          <div className="aspect-[16/10] overflow-hidden rounded-2xl bg-base-300">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={images[active] || fallbackImage} alt={pkg.name} className="h-full w-full object-cover" />
-          </div>
+         {/* Package Main Image */}
+<div className="group relative aspect-[16/10] overflow-hidden rounded-2xl bg-base-300">
+  {/* eslint-disable-next-line @next/next/no-img-element */}
+  <img
+    src={images[active] || fallbackImage}
+    alt={pkg.name}
+    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+  />
+
+  {/* Wishlist Heart Button */}
+  <div className="absolute right-4 top-4 z-20">
+    <SavePackage pkg={pkg} />
+  </div>
+</div>
           {images.length > 1 && (
             <div className="mt-3 grid grid-cols-5 gap-3">
               {images.map((src, i) => (
@@ -184,6 +195,9 @@ export default function PackageDetails({ id }) {
             </p>
             <p className="mt-2 flex items-center gap-2 text-sm text-base-content/75"><Users size={16} /> Minimum {pkg.minGuests} guests</p>
             <p className="mt-1 text-sm text-base-content/75">Example: {pkg.minGuests} guests = <strong>{currency(pkg.minGuests * pkg.pricePerPerson)}</strong></p>
+            
+            
+
             <button onClick={onBook} disabled={isPending} className="btn btn-primary btn-lg mt-5 w-full">Book This Package</button>
             <p className="mt-3 text-center text-xs text-base-content/60">No advance payment · Pay after your event is served</p>
           </div>

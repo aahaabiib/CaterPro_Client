@@ -1,3 +1,4 @@
+import {WishlistProvider} from "@/components/Wishlist";
 import "./globals.css";
 import { Toaster } from "sonner";
 
@@ -22,7 +23,7 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body className="min-h-screen antialiased">
-        {children}
+        <WishlistProvider>{children}</WishlistProvider>
         <Toaster position="top-right" richColors closeButton />
       </body>
     </html>
