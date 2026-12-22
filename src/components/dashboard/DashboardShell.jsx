@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  Bell, CalendarCheck, CreditCard, FolderTree, Home, LayoutDashboard, ListChecks, LogOut, Menu, Package, Receipt, Store, UserRound, Users, UtensilsCrossed,
+  Heart, CalendarDays, Bell, CalendarCheck, CreditCard, FolderTree, Home, LayoutDashboard, ListChecks, LogOut, Menu, Package, Receipt, Store, UserRound, Users, UtensilsCrossed,
 } from "lucide-react";
 import { toast } from "sonner";
 import Logo from "@/components/Logo";
@@ -18,12 +18,14 @@ const NAV = {
     { href: "/dashboard/customer", label: "Overview", icon: LayoutDashboard, exact: true },
     { href: "/dashboard/customer/packages", label: "Explore Packages", icon: UtensilsCrossed },
     { href: "/dashboard/customer/bookings", label: "My Bookings", icon: ListChecks },
+    { href: "/dashboard/customer/wishlist", label:"Wishlist",icon:Heart },
     { href: "/dashboard/customer/profile", label: "Profile", icon: UserRound },
   ],
   manager: [
     { href: "/dashboard/manager", label: "Overview", icon: LayoutDashboard, exact: true },
     { href: "/dashboard/manager/packages", label: "My Packages", icon: Package },
     { href: "/dashboard/manager/bookings", label: "Booking Requests", icon: ListChecks },
+    { href: "/dashboard/manager/calendar", label:"Event Calendar",icon:CalendarDays },
     { href: "/dashboard/manager/events", label: "Confirmed Events", icon: CalendarCheck },
     { href: "/dashboard/manager/payments", label: "Payments & Revenue", icon: CreditCard },
     { href: "/dashboard/manager/profile", label: "Business Profile", icon: Store },
@@ -36,6 +38,7 @@ const NAV = {
     { href: "/dashboard/admin/categories", label: "Categories", icon: FolderTree },
     { href: "/dashboard/admin/bookings", label: "All Bookings", icon: ListChecks },
     { href: "/dashboard/admin/transactions", label: "Transactions", icon: Receipt },
+    { href: "/dashboard/admin/profile", label: "My Profile", icon: UserRound },
   ],
 };
 

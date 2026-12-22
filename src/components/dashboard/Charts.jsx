@@ -23,7 +23,28 @@ export function RevenueChart({ data = [] }) {
         <BarChart data={data} margin={{ top: 5, right: 8, left: -8, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eaddc6" />
           <XAxis dataKey="month" tick={{ fontSize: 12 }} />
-          <YAxis tick={{ fontSize: 12 }} width={56} />
+          <YAxis
+  width={80}
+  tick={{
+    fontSize: 12,
+    fill: "#64748b",
+  }}
+  tickFormatter={(value) => {
+    if (value >= 1000000) {
+      return `৳${Number(
+        (value / 1000000).toFixed(1)
+      )}M`;
+    }
+
+    if (value >= 1000) {
+      return `৳${Number(
+        (value / 1000).toFixed(1)
+      )}K`;
+    }
+
+    return `৳${value}`;
+  }}
+/>
           <Tooltip formatter={(v) => [`৳${Number(v).toLocaleString()}`, "Revenue"]} />
           <Bar dataKey="revenue" fill="#b3411a" radius={[6, 6, 0, 0]} />
         </BarChart>
@@ -57,7 +78,21 @@ export function HBarChart({ data = [], nameKey = "name", valueKey = "bookings", 
         <BarChart data={data} layout="vertical" margin={{ top: 5, right: 12, left: 4, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#eaddc6" />
           <XAxis type="number" allowDecimals={false} tick={{ fontSize: 12 }} />
-          <YAxis type="category" dataKey={nameKey} width={110} tick={{ fontSize: 12 }} tickFormatter={(v) => (v?.length > 15 ? `${v.slice(0, 14)}…` : v)} />
+          <YAxis
+  type="category"
+  dataKey={nameKey}
+  width={165}
+  interval={0}
+  tick={{
+    fontSize: 12,
+    fill: "#475569",
+  }}
+  tickFormatter={(value) =>
+    value?.length > 24
+      ? `${value.slice(0, 23)}…`
+      : value
+  }
+/>
           <Tooltip />
           <Bar dataKey={valueKey} fill={color} radius={[0, 6, 6, 0]} />
         </BarChart>
