@@ -33,9 +33,9 @@ export default function ContactPage() {
   };
 
   const info = [
-    [MapPin, "Visit us", "House 12, Road 5, Dhanmondi, Dhaka 1209"],
-    [Phone, "Call us", "+880 1700-000000"],
-    [Mail, "Email us", "hello@caterpro.example"],
+    [MapPin, "Visit us", "House 12, Road 5, Rajpara, Rajshahi-6000, Bangladesh"],
+    [Phone, "Call us", "+880 1303-514238"],
+    [Mail, "Email us", "aahaabiib@gmail.com"],
     [Clock, "Support hours", "Sat – Thu, 9:00 AM – 8:00 PM"],
   ];
 

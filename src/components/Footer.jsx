@@ -78,9 +78,9 @@ export default function Footer() {
         <div>
           <h3 className="mb-4 text-lg font-semibold text-accent">Get in Touch</h3>
           <ul className="space-y-3 text-sm text-secondary-content/80">
-            <li className="flex items-start gap-2.5"><MapPin size={16} className="mt-0.5 shrink-0 text-accent" /> House 12, Road 5, Dhanmondi, Dhaka 1209</li>
-            <li className="flex items-center gap-2.5"><Phone size={16} className="shrink-0 text-accent" /> +880 1700-000000</li>
-            <li className="flex items-center gap-2.5"><Mail size={16} className="shrink-0 text-accent" /> hello@caterpro.example</li>
+            <li className="flex items-start gap-2.5"><MapPin size={16} className="mt-0.5 shrink-0 text-accent" /> House 12, Road 5, Rajpara, Rajshahi-6000, Bangladesh</li>
+            <li className="flex items-center gap-2.5"><Phone size={16} className="shrink-0 text-accent" /> +880 1303-514238</li>
+            <li className="flex items-center gap-2.5"><Mail size={16} className="shrink-0 text-accent" /> aahaabiib@gmail.com</li>
           </ul>
         </div>
 

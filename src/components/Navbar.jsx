@@ -20,22 +20,34 @@ const links = [
 export const dashboardPath = (role) => `/dashboard/${role === "admin" ? "admin" : role === "manager" ? "manager" : "customer"}`;
 
 export function Avatar({ user, size = 40 }) {
-  const initial = (user?.name || "?").charAt(0).toUpperCase();
+  const initial = (user?.name || "?")
+    .charAt(0)
+    .toUpperCase();
+
   return user?.image ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={user.image}
-      alt={user.name || "Profile"}
-      width={size}
-      height={size}
-      referrerPolicy="no-referrer"
-      className="rounded-full object-cover bg-base-300"
-      style={{ width: size, height: size }}
-    />
+    <div
+      className="shrink-0 overflow-hidden rounded-full bg-base-200 ring-2 ring-primary/20 ring-offset-2 ring-offset-base-100"
+      style={{
+        width: size,
+        height: size,
+      }}
+    >
+      <img
+        src={user.image}
+        alt={user.name || "Profile"}
+        width={size}
+        height={size}
+        referrerPolicy="no-referrer"
+        className="h-full w-full object-cover object-top"
+      />
+    </div>
   ) : (
     <span
-      className="flex items-center justify-center rounded-full bg-secondary font-semibold text-secondary-content"
-      style={{ width: size, height: size }}
+      className="flex shrink-0 items-center justify-center rounded-full bg-secondary font-semibold text-secondary-content"
+      style={{
+        width: size,
+        height: size,
+      }}
     >
       {initial}
     </span>
