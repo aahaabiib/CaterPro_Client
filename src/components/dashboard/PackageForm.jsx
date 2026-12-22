@@ -7,6 +7,9 @@ import { api } from "@/lib/api";
 import { useApi } from "@/lib/useApi";
 import { Field } from "@/components/Form";
 import { FOOD_CATEGORIES } from "@/lib/utils";
+import ImageUpload from "@/components/ImageUpload";
+
+import { uploadImage } from "@/lib/uploadImage";
 
 const emptyItem = () => ({ id: undefined, name: "", description: "", category: "Main Course", image: "" });
 
@@ -36,37 +39,96 @@ export default function PackageForm({ initial, onSaved, onCancel }) {
     if (form.shortDescription.trim().length < 10) e.shortDescription = "Short description needs 10+ characters";
     if (form.description.trim().length < 30) e.description = "Description needs 30+ characters";
     if (!form.category) e.category = "Choose a category";
-    if (!/^https?:\/\/\S+$/.test(form.image)) e.image = "Enter a valid image URL";
+    if (!form.image) {e.image = "Please select a package image";}
     if (!(Number(form.pricePerPerson) > 0)) e.pricePerPerson = "Price must be greater than 0";
     if (!(Number.isInteger(Number(form.minGuests)) && Number(form.minGuests) >= 1)) e.minGuests = "Minimum guests must be 1 or more";
     if (form.menuItems.length === 0) e.menu = "Add at least one menu item";
     else if (form.menuItems.some((m) => m.name.trim().length < 2 || m.description.trim().length < 3)) e.menu = "Every menu item needs a name and description";
-    else if (form.menuItems.some((m) => m.image && !/^https?:\/\//.test(m.image))) e.menu = "Menu item images must be valid URLs";
+    
     setErrors(e);
     return !Object.keys(e).length;
   };
 
-  const submit = async (ev) => {
-    ev.preventDefault();
-    if (!validate()) return toast.error("Please fix the highlighted fields");
-    setBusy(true);
+const submit = async (ev) => {
+  ev.preventDefault();
+
+  if (busy) return;
+
+  if (!validate()) {
+    return toast.error(
+      "Please fix the highlighted fields"
+    );
+  }
+
+  setBusy(true);
+
+  try {
+    // Upload Cover Image
+
+    const image = await uploadImage(
+      form.image
+    );
+
+    // Upload Menu Images
+
+    const menuItems = [];
+
+    for (const item of form.menuItems) {
+      const menuImage = await uploadImage(
+        item.image
+      );
+
+      menuItems.push({
+        ...item,
+
+        image: menuImage || "",
+      });
+    }
+
+    // Prepare Request Body
+
     const body = {
       ...form,
-      pricePerPerson: Number(form.pricePerPerson),
+
+      image,
+
+      pricePerPerson: Number(
+        form.pricePerPerson
+      ),
+
       minGuests: Number(form.minGuests),
-      menuItems: form.menuItems.map((m) => ({ ...m, image: m.image || "" })),
+
+      menuItems,
     };
-    try {
-      if (editing) await api.put(`/packages/${initial._id}`, body);
-      else await api.post("/packages", body);
-      toast.success(editing ? "Package updated" : "Package created");
-      onSaved();
-    } catch (err) {
-      toast.error(err.message);
-    } finally {
-      setBusy(false);
+
+    // Create or Update Package
+
+    if (editing) {
+      await api.put(
+        `/packages/${initial._id}`,
+        body
+      );
+    } else {
+      await api.post("/packages", body);
     }
-  };
+
+    toast.success(
+      editing
+        ? "Package updated successfully"
+        : "Package created successfully"
+    );
+
+    onSaved();
+
+  } catch (error) {
+    toast.error(
+      error.message || "Package save failed"
+    );
+
+  } finally {
+    setBusy(false);
+  }
+};
 
   return (
     <form onSubmit={submit} className="space-y-5" noValidate>
@@ -81,7 +143,25 @@ export default function PackageForm({ initial, onSaved, onCancel }) {
         <Field id="price" label="Price per person (৳)" error={errors.pricePerPerson}><input id="price" type="number" min="1" className="input input-bordered w-full" value={form.pricePerPerson} onChange={set("pricePerPerson")} /></Field>
         <Field id="min" label="Minimum guests" error={errors.minGuests}><input id="min" type="number" min="1" className="input input-bordered w-full" value={form.minGuests} onChange={set("minGuests")} /></Field>
       </div>
-      <Field id="image" label="Cover image URL" error={errors.image}><input id="image" className="input input-bordered w-full" value={form.image} onChange={set("image")} placeholder="https://…" /></Field>
+
+      <ImageUpload
+  label="Package Cover Image"
+
+  value={form.image}
+
+  busy={busy}
+
+  error={errors.image}
+
+  onChange={(file) =>
+    setForm((previous) => ({
+      ...previous,
+
+      image: file,
+    }))
+  }
+/>
+
       <Field id="short" label="Short description" error={errors.shortDescription}><input id="short" maxLength={160} className="input input-bordered w-full" value={form.shortDescription} onChange={set("shortDescription")} /></Field>
       <Field id="desc" label="Full description" error={errors.description}><textarea id="desc" rows={4} className="textarea textarea-bordered w-full" value={form.description} onChange={set("description")} /></Field>
       <Field id="info" label="Additional information (optional)"><textarea id="info" rows={2} className="textarea textarea-bordered w-full" value={form.additionalInfo} onChange={set("additionalInfo")} /></Field>
@@ -100,13 +180,25 @@ export default function PackageForm({ initial, onSaved, onCancel }) {
               </div>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 <input aria-label="Item description" className="input input-bordered w-full" placeholder="Short description" value={m.description} onChange={(e) => setItem(i, "description", e.target.value)} />
-                <input aria-label="Item image URL" className="input input-bordered w-full" placeholder="Image URL (optional)" value={m.image || ""} onChange={(e) => setItem(i, "image", e.target.value)} />
+
+                <ImageUpload
+  label="Menu Item Image (Optional)"
+
+  value={m.image}
+
+  busy={busy}
+
+  onChange={(file) =>
+    setItem(i, "image", file)
+  }
+/>
+
               </div>
             </div>
           ))}
         </div>
         {errors.menu && <p className="mt-2 text-xs font-medium text-error" role="alert">{errors.menu}</p>}
-        <button type="button" className="btn btn-outline btn-secondary btn-sm mt-4" onClick={() => setForm((f) => ({ ...f, menuItems: [...f.menuItems, emptyItem()] }))}><Plus size={16} /> Add menu item</button>
+        <button type="button" className="btn btn-outline btn-secondary btn-sm mt-4" onClick={() => setForm((f) => ({ ...f, menuItems: [...f.menuItems, emptyItem()] }))} disabled={busy}><Plus size={16} /> Add menu item</button>
       </fieldset>
 
       <label className="flex cursor-pointer items-center gap-3">

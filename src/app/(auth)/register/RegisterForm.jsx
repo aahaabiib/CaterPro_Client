@@ -8,6 +8,10 @@ import { toast } from "sonner";
 import { authClient, useSession } from "@/lib/auth-client";
 import { Field, GoogleIcon } from "@/components/Form";
 import { clearToken } from "@/lib/api";
+import ImageUpload from "@/components/ImageUpload";
+
+import { uploadImage } from "@/lib/uploadImage";
+
 
 const rules = [
   [/.{8,}/, "At least 8 characters"],
@@ -25,9 +29,11 @@ export default function RegisterForm() {
   const [busy, setBusy] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
 
-  useEffect(() => {
-    if (session?.user) router.replace("/dashboard");
-  }, [session, router]);
+ useEffect(() => {
+  if (!busy && session?.user) {
+    router.replace("/dashboard");
+  }
+}, [session, router, busy]);
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
@@ -38,33 +44,101 @@ export default function RegisterForm() {
     const failed = rules.find(([re]) => !re.test(form.password));
     if (failed) e.password = `Password needs: ${failed[1].toLowerCase()}`;
     if (form.confirm !== form.password) e.confirm = "Passwords do not match";
-    if (form.image && !/^https?:\/\/\S+$/.test(form.image)) e.image = "Enter a valid image URL (https://…)";
+    
     setErrors(e);
     return !Object.keys(e).length;
   };
 
-  const submit = async (ev) => {
-    ev.preventDefault();
-    if (!validate()) return;
-    setBusy(true);
-    const { error } = await authClient.signUp.email({
-      name: form.name.trim(),
-      email: form.email.trim().toLowerCase(),
-      password: form.password,
-      image: form.image.trim() || undefined,
-    });
-    setBusy(false);
+const submit = async (ev) => {
+  ev.preventDefault();
+
+  if (busy) return;
+
+  if (!validate()) return;
+
+  setBusy(true);
+
+  try {
+    // Create BetterAuth Account
+
+    const { error } =
+      await authClient.signUp.email({
+        name: form.name.trim(),
+
+        email: form.email
+          .trim()
+          .toLowerCase(),
+
+        password: form.password,
+      });
+
     if (error) {
-      const msg = /exist|already/i.test(error.message || "") ? "An account with this email already exists" : error.message || "Registration failed";
-      toast.error(msg);
-      if (/exist|already/i.test(error.message || "")) setErrors({ email: msg });
+      const message =
+        /exist|already/i.test(error.message || "")
+          ? "An account with this email already exists"
+          : error.message ||
+            "Registration failed";
+
+      toast.error(message);
+
+      if (
+        /exist|already/i.test(
+          error.message || ""
+        )
+      ) {
+        setErrors({
+          email: message,
+        });
+      }
+
       return;
     }
+
     clearToken();
-    toast.success("Account created! Welcome to CaterPro 🎉");
+
+    // Upload Image After Registration
+
+    if (form.image) {
+      try {
+        const image = await uploadImage(
+          form.image
+        );
+
+        const result =
+          await authClient.updateUser({
+            image,
+          });
+
+        if (result.error) {
+          throw new Error(
+            result.error.message
+          );
+        }
+
+      } catch (imageError) {
+        toast.error(
+          "Account created. Please retry the image from My Profile."
+        );
+      }
+    }
+
+    toast.success(
+      "Account created! Welcome to CaterPro 🎉"
+    );
+
     router.replace("/dashboard");
+
     router.refresh();
-  };
+
+  } catch (error) {
+    toast.error(
+      error.message || "Registration failed"
+    );
+
+  } finally {
+    setBusy(false);
+  }
+};
 
   const google = async () => {
     setGoogleBusy(true);
@@ -93,9 +167,23 @@ export default function RegisterForm() {
         <Field id="email" label="Email" error={errors.email}>
           <input id="email" type="email" autoComplete="email" className="input input-bordered w-full" value={form.email} onChange={set("email")} placeholder="you@example.com" />
         </Field>
-        <Field id="image" label="Profile photo URL (optional)" error={errors.image}>
-          <input id="image" type="url" className="input input-bordered w-full" value={form.image} onChange={set("image")} placeholder="https://…" />
-        </Field>
+       <ImageUpload
+  label="Profile Photo (Optional)"
+
+  value={form.image}
+
+  busy={busy}
+
+  error={errors.image}
+
+  onChange={(file) =>
+    setForm((previous) => ({
+      ...previous,
+
+      image: file,
+    }))
+  }
+/>
         <Field id="password" label="Password" error={errors.password}>
           <div className="relative">
             <input id="password" type={show ? "text" : "password"} autoComplete="new-password" className="input input-bordered w-full pr-11" value={form.password} onChange={set("password")} placeholder="Create a strong password" />
@@ -114,7 +202,7 @@ export default function RegisterForm() {
         <Field id="confirm" label="Confirm password" error={errors.confirm}>
           <input id="confirm" type={show ? "text" : "password"} autoComplete="new-password" className="input input-bordered w-full" value={form.confirm} onChange={set("confirm")} placeholder="Repeat password" />
         </Field>
-        <button className="btn btn-primary w-full" disabled={busy}>
+        <button className="btn btn-primary w-full" disabled={googleBusy || busy}>
           {busy && <span className="loading loading-spinner loading-sm" />} Create Account
         </button>
       </form>

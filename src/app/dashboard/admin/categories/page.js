@@ -7,6 +7,9 @@ import { api } from "@/lib/api";
 import { useApi } from "@/lib/useApi";
 import { ConfirmDialog, EmptyState, ErrorState, Modal, PageHeader, TableSkeleton } from "@/components/ui";
 import { Field } from "@/components/Form";
+import ImageUpload from "@/components/ImageUpload";
+
+import { uploadImage } from "@/lib/uploadImage";
 
 const blank = { name: "", description: "", image: "" };
 
@@ -22,12 +25,22 @@ export default function AdminCategories() {
     const er = {};
     if (form.name.trim().length < 2) er.name = "Name is required";
     if (form.description.trim().length < 5) er.description = "Description is required";
-    if (!/^https?:\/\/\S+$/.test(form.image)) er.image = "Enter a valid image URL";
+   if (!form.image) { er.image = "Please select a category image";}
     setErrors(er);
     if (Object.keys(er).length) return;
     setBusy(true);
     try {
-      const body = { name: form.name, description: form.description, image: form.image };
+      const image = await uploadImage(
+  form.image
+);
+
+const body = {
+  name: form.name,
+
+  description: form.description,
+
+  image,
+};
       if (form._id) await api.put(`/categories/${form._id}`, body);
       else await api.post("/categories", body);
       toast.success(form._id ? "Category updated" : "Category created");
@@ -85,7 +98,25 @@ export default function AdminCategories() {
           <form onSubmit={save} className="space-y-4" noValidate>
             <Field id="c-name" label="Name" error={errors.name}><input id="c-name" className="input input-bordered w-full" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
             <Field id="c-desc" label="Description" error={errors.description}><textarea id="c-desc" rows={3} className="textarea textarea-bordered w-full" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></Field>
-            <Field id="c-img" label="Image URL" error={errors.image}><input id="c-img" className="input input-bordered w-full" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="https://…" /></Field>
+
+            <ImageUpload
+  label="Category Image"
+
+  value={form.image}
+
+  busy={busy}
+
+  error={errors.image}
+
+  onChange={(file) =>
+    setForm((previous) => ({
+      ...previous,
+
+      image: file,
+    }))
+  }
+/>
+
             <div className="flex justify-end gap-2"><button type="button" className="btn btn-ghost" onClick={() => setForm(null)}>Cancel</button><button className="btn btn-primary" disabled={busy}>{busy && <span className="loading loading-spinner loading-sm" />} Save</button></div>
           </form>
         )}
