@@ -2,9 +2,9 @@
 
 CaterPro is an online catering marketplace that connects customers with verified catering businesses. Customers compare fixed-price packages, see the full menu, request a booking and **pay only after the event is completed**. Catering managers and admins get dedicated dashboards.
 
-**Live URL:** https://YOUR-CLIENT-URL.vercel.app  
-**API URL:** https://YOUR-SERVER-URL.vercel.app  
-**Server repository:** see the `server/` folder / your server repo link
+**Live URL:** (https://caterproclient-jade.vercel.app/)  
+**API URL:** https://caterproserver.vercel.app/  
+**Server repository:** see the `(https://github.com/aahaabiib/CaterPro_Server.git)` folder / your server repo link
 
 ## Purpose
 
@@ -38,13 +38,7 @@ Replace the phone calls, price negotiation and advance-payment risk of event cat
 | `lucide-react` | Icons |
 | `react-hook-form` | Form utilities |
 
-## Getting Started
 
-```bash
-npm install
-cp .env.example .env.local   # fill in the values
-npm run dev                  # http://localhost:3000
-```
 
 ### Environment variables (`.env.local`)
 
@@ -57,4 +51,4 @@ npm run dev                  # http://localhost:3000
 | `MONGODB_URI`, `DB_NAME` | Same database as the server |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth credentials |
 
-No secrets are committed — `.env*` files are git-ignored.
+
