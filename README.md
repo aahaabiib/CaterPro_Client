@@ -4,7 +4,7 @@ CaterPro is an online catering marketplace that connects customers with verified
 
 **Live URL:** (https://caterproclient-jade.vercel.app/)  
 **API URL:** https://caterproserver.vercel.app/  
-**Server repository:** see the `(https://github.com/aahaabiib/CaterPro_Server.git)` folder / your server repo link
+**Server repository:** see the (https://github.com/aahaabiib/CaterPro_Server.git) folder / your server repo link
 
 ## Purpose
 
