@@ -42,7 +42,7 @@ export default function PackageBrowser({ detailBase = "/packages" }) {
   const cats = useApi("/categories", undefined, { auth: false });
   const { data, loading, error, reload } = useApi(
     "/packages",
-    { search: q, category, minPrice, maxPrice, sort, page, limit: 9 },
+    { search: q, category, minPrice, maxPrice, sort, page, limit: 6 },
     { auth: false }
   );
 
